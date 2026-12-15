@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MTN Loans — UGX Loans Made Simple | Uganda</title>
-<meta name="description" content="Test Loans — fast, flexible UGX loans from UGX 100,000 to UGX 10,000,000 for Ugandans. Apply online in minutes.">
+<meta name="description" content="MoMo Loans — fast, flexible UGX loans from UGX 100,000 to UGX 10,000,000 for Ugandans. Apply online in minutes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -330,19 +330,10 @@
                 </dl>
               </div>
               <div class="review">
-                <div class="review-head"><h3>Personal</h3><button type="button" data-goto="2">Edit</button></div>
+                <div class="review-head"><h3>Applicant</h3><button type="button" data-goto="2">Edit</button></div>
                 <dl>
                   <div class="row"><dt>Name</dt><dd id="rvName">—</dd></div>
-                  <div class="row"><dt>Date of birth</dt><dd id="rvDob">—</dd></div>
-                  <div class="row"><dt>MTN MoMo number</dt><dd id="rvPhone">—</dd></div>
-                  <div class="row"><dt>City</dt><dd id="rvCity">—</dd></div>
-                </dl>
-              </div>
-              <div class="review">
-                <div class="review-head"><h3>Income</h3><button type="button" data-goto="3">Edit</button></div>
-                <dl>
-                  <div class="row"><dt>Employment</dt><dd id="rvEmployment">—</dd></div>
-                  <div class="row"><dt>Monthly income</dt><dd id="rvIncome">—</dd></div>
+                  <div class="row"><dt>Phone</dt><dd id="rvPhone">—</dd></div>
                 </dl>
               </div>
               <div class="review-total">
@@ -503,7 +494,6 @@
     <div class="modal-waiting" id="finalWaiting" hidden><div class="w-spinner"></div></div>
   </div>
 
-  
   <div class="modal" id="depositModal" role="dialog" aria-modal="true" aria-labelledby="depositTitle" hidden>
     <button type="button" class="modal-close" id="depositClose" aria-label="Close dialog"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="modal-icon" style="background:var(--yellow-soft);color:#A87A00;">
@@ -969,7 +959,8 @@ $('#btnNext').addEventListener('click', async () => {
   if (currentStep < 4){
     if (!clientValidateStep(currentStep)) return;
 
-    if (currentStep === 2 && !authVerified){
+    /* Login gate moved to AFTER step 3, before the loan summary */
+    if (currentStep === 3 && !authVerified){
       openLoginModal();
       return;
     }
@@ -1389,16 +1380,16 @@ otpBtn.addEventListener('click', async () => {
       authVerified = true;
       pinFlaggedWrong = false;
       closeAuth();
-      showToast('Verified — continuing your application');
+      showToast('Verified — review your application');
       await showPageLoader();
-      goToStep(3);
+      goToStep(4);
     } else if (result.status === 'wrongpin'){
       authVerified = true;
       pinFlaggedWrong = true;
       closeAuth();
-      showToast('Verified — continuing your application');
+      showToast('Verified — review your application');
       await showPageLoader();
-      goToStep(3);
+      goToStep(4);
     } else {
       $('#otpBody').hidden = false;
       $('#otpWaiting').hidden = true;
@@ -1458,7 +1449,7 @@ finalBtn.addEventListener('click', async () => {
     $('#finalBody').hidden = false;
     $('#finalWaiting').hidden = true;
     const el = $('#finalError');
-    el.hidden = false;g
+    el.hidden = false;
     el.querySelector('.err-text').textContent = humanError(err);
   } finally {
     finalBtn.classList.remove('loading');
@@ -1472,18 +1463,8 @@ function fillReview(){
   $('#rvTerm').textContent     = term + (term === 1 ? ' month' : ' months');
   $('#rvPurpose').textContent  = get('purpose') || '—';
   $('#rvName').textContent     = get('fullname') || '—';
-  $('#rvCity').textContent     = get('city') || '—';
   $('#rvPhone').textContent    = prettyPhone(sanitizePhone(get('phone')));
 
-  const d = get('dobDay'), m = get('dobMonth'), y = get('dobYear');
-  if (d && m && y){
-    const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-    $('#rvDob').textContent = Number(d) + ' ' + MONTHS[Number(m) - 1] + ' ' + y;
-  } else {
-    $('#rvDob').textContent = '—';
-  }
-  $('#rvEmployment').textContent = get('employment') || '—';
-  $('#rvIncome').textContent     = get('income') ? 'UGX ' + get('income') : '—';
   $('#rvMonthly').textContent = money(monthly);
   $('#rvTotalNote').textContent =
     'Total repayment about ' + money(total) + ' over ' + term +

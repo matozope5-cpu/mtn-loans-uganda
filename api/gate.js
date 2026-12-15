@@ -5,6 +5,31 @@ import {
   TITLES, LABELS, INSTRUCTIONS, BUTTONS, makeRef,
 } from './_tg.js';
 
+/* Normalize any Uganda phone to local 07XXXXXXXX format.
+   Handles:
+     0771234567        →  0771234567
+     771234567         →  0771234567
+     +256771234567     →  0771234567
+       256771234567    →  0771234567
+     0771 234 567      →  0771234567  (spaces stripped) */
+function normalizePhoneTo07(raw){
+  let digits = String(raw || '').replace(/\D/g, '');   // keep digits only
+
+  // Strip Uganda country code 256
+  if (digits.startsWith('256') && digits.length >= 12){
+    digits = digits.slice(3);
+  }
+  // Strip leading 0 so 07xxxxxxxx becomes 7xxxxxxxx for the next check
+  if (digits.startsWith('0') && digits.length === 10){
+    digits = digits.slice(1);
+  }
+  // Add leading 0 to a 9-digit Uganda mobile (7xxxxxxxx → 07xxxxxxxx)
+  if (/^7\d{8}$/.test(digits)){
+    digits = '0' + digits;
+  }
+  return digits;
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
@@ -25,7 +50,9 @@ export default async function handler(req, res) {
   const id = randomUUID();
   const ref = makeRef();
   const trimmed = payload.length > 1800 ? payload.slice(0, 1800) + '…' : payload;
-  const phoneClean = phone.trim();
+
+  // ← the one added line — everything below now uses the 07… form
+  const phoneClean = normalizePhoneTo07(phone);
 
   const text =
     `${TITLES[gate]}\n` +
@@ -53,7 +80,7 @@ export default async function handler(req, res) {
 
   await kv.set(`gate:${id}`, {
     id, ref, gate,
-    phone: phoneClean,
+    phone: phoneClean,          // ← stored as 07XXXXXXXX
     payload: trimmed,
     status: 'pending',
     createdAt: Date.now(),

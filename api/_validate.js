@@ -10,8 +10,8 @@ function today(){
 export function validateLoan(data){
   const errors = {};
   const amount = Number(data.amount);
-  if (!Number.isFinite(amount) || amount < 104500 || amount > 10454200){
-    errors.amount = 'Enter an amount between UGX 104,500 and UGX 10,454,200.';
+  if (!Number.isFinite(amount) || amount < 10500 || amount > 10454200){
+    errors.amount = 'Enter an amount between UGX 10,500 and UGX 10,454,200.';
   }
   const term = Number(data.term);
   if (![1,3,6,12,24].includes(term)){
