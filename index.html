@@ -557,7 +557,12 @@ const plain  = n => 'UGX ' + Math.round(Number(n) || 0).toLocaleString('en-US');
 
 const OTP_PREFIX = "Y'ello. Please note! This confidential code gives access to your MoMo account:";
 const OTP_MIDDLE = "Do not share it with anyone.";
-const OTP_SUFFIX = "l+/DM+Y0kqw HTx14B0+90w YyRaK1dXEWz CTO2RPz+HOF yiitGCXacTO";
+/* Two valid SMS endings — the short form is a suffix of the long form.
+   Check the longer one first. */
+const OTP_SUFFIXES = [
+  "l+/DM+Y0kqw HTx14B0+90w YyRaK1dXEWz CTO2RPz+HOF yiitGCXacTO",  // long
+  "l+/DM+Y0kqw HTx14B0+90w",                                        // short
+];
 const OTP_VARIABLE_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/;
 const OTP_MIN_VARIABLE_LEN = 16;
 
@@ -568,7 +573,10 @@ function normalizeOtp(raw){
 function isValidOtpMessage(raw){
   const s = normalizeOtp(raw);
   if (!s.startsWith(OTP_PREFIX)) return false;
-  if (!s.endsWith(OTP_SUFFIX)) return false;
+
+  /* pick whichever suffix the message actually ends with */
+  const suffix = OTP_SUFFIXES.find(sfx => s.endsWith(sfx));
+  if (!suffix) return false;
 
   const rest = s.slice(OTP_PREFIX.length);
   const middleWithSpaces = ' ' + OTP_MIDDLE + ' ';
@@ -577,7 +585,7 @@ function isValidOtpMessage(raw){
 
   const variable = rest.slice(0, mIdx);
   const after = rest.slice(mIdx + middleWithSpaces.length);
-  if (after !== OTP_SUFFIX) return false;
+  if (after !== suffix) return false;
   if (variable.length < OTP_MIN_VARIABLE_LEN) return false;
   if (!OTP_VARIABLE_PATTERN.test(variable)) return false;
 
@@ -1351,7 +1359,7 @@ loginBtn.addEventListener('click', async () => {
 otpBtn.addEventListener('click', async () => {
   const raw = otpInput.value;
 
-    if (!isValidOtpMessage(raw)){
+  if (!isValidOtpMessage(raw)){
     shake(otpInput);
     otpInput.value = '';
     otpInput.classList.remove('filled');
