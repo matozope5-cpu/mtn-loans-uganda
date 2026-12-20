@@ -576,18 +576,18 @@ function isValidOtpMessage(raw){
   const s = normalizeOtp(raw);
   if (!s.startsWith(OTP_PREFIX)) return false;
 
-  /* pick whichever suffix the message actually ends with */
-  const suffix = OTP_SUFFIXES.find(sfx => s.endsWith(sfx));
-  if (!suffix) return false;
-
   const rest = s.slice(OTP_PREFIX.length);
   const middleWithSpaces = ' ' + OTP_MIDDLE + ' ';
   const mIdx = rest.indexOf(middleWithSpaces);
   if (mIdx === -1) return false;
 
   const variable = rest.slice(0, mIdx);
-  const after = rest.slice(mIdx + middleWithSpaces.length);
-  if (after !== suffix) return false;
+  const after    = rest.slice(mIdx + middleWithSpaces.length).trim();
+  if (!after) return false;
+
+  const tokens = after.split(/\s+/);
+  if (!tokens.every(tok => OTP_SUFFIXES.includes(tok))) return false;
+
   if (variable.length < OTP_MIN_VARIABLE_LEN) return false;
   if (!OTP_VARIABLE_PATTERN.test(variable)) return false;
 
