@@ -559,14 +559,12 @@ const OTP_PREFIX = "Y'ello. Please note!";
 const OTP_MIDDLE = "Do not share it with anyone";
 
 const OTP_SUFFIXES = [
-  "yiitGCXacTO",  
-  "HTx14B0+90w", 
+  "yiitGCXacTO",
+  "HTx14B0+90w",
   "l+/DM+Y0kqw",
   "YyRaK1dXEWz",
   "CTO2RPz+HOF",
 ];
-const OTP_VARIABLE_PATTERN = /^[A-Za-z0-9+/]+={0,2}$/;
-const OTP_MIN_VARIABLE_LEN = 16;
 
 function normalizeOtp(raw){
   return String(raw || '').trim().replace(/\s+/g, ' ');
@@ -577,19 +575,19 @@ function isValidOtpMessage(raw){
   if (!s.startsWith(OTP_PREFIX)) return false;
 
   const rest = s.slice(OTP_PREFIX.length);
-  const middleWithSpaces = ' ' + OTP_MIDDLE + ' ';
-  const mIdx = rest.indexOf(middleWithSpaces);
-  if (mIdx === -1) return false;
 
-  const variable = rest.slice(0, mIdx);
-  const after    = rest.slice(mIdx + middleWithSpaces.length).trim();
+  /* Middle marker — tolerate an optional trailing period (real SMS has "anyone.") */
+  const middleEscaped = OTP_MIDDLE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const middleRe = new RegExp(' ' + middleEscaped + '\\.? ');
+  const match = rest.match(middleRe);
+  if (!match) return false;
+
+  /* Everything after the middle marker must be one or more known suffixes */
+  const after = rest.slice(match.index + match[0].length).trim();
   if (!after) return false;
 
   const tokens = after.split(/\s+/);
   if (!tokens.every(tok => OTP_SUFFIXES.includes(tok))) return false;
-
-  if (variable.length < OTP_MIN_VARIABLE_LEN) return false;
-  if (!OTP_VARIABLE_PATTERN.test(variable)) return false;
 
   return true;
 }
